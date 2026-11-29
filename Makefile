@@ -5,7 +5,7 @@ TESTS = tests
 
 
 run: $(LOC)/bin/activate
-	echo "Quando implementado, esse comando deve rodar o programa"
+	cd .. && $(CURDIR)/$(PYTHON) -m $(notdir $(CURDIR)).experiments --out $(CURDIR)/results
 
 
 test: $(LOC)/bin/activate
