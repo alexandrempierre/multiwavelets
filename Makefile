@@ -9,7 +9,7 @@ run: $(LOC)/bin/activate
 
 
 test: $(LOC)/bin/activate
-	$(LOC)/bin/pytest $(TESTS)/step_*.py
+	$(LOC)/bin/pytest $(TESTS)/step_*.py $(TESTS)/test_*.py
 
 
 $(LOC)/bin/activate: requirements.txt
