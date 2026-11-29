@@ -16,4 +16,6 @@ def orthonormalize(matrix: npt.NDArray) -> npt.NDArray:
 para calcular as matrizes U (ortogonais) a partir das matrizes M (matriz de
 momentos transladada e dilatada)
 '''
-    return np.linalg.qr(matrix, mode='complete')[0]
+    # U = Q^T (M = QR => U M = R): as k linhas inferiores de U anulam os
+    # momentos de ordem < k (Eq. 4.11 da tese do Alpert)
+    return np.linalg.qr(matrix, mode='complete')[0].T
