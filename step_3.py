@@ -66,7 +66,7 @@ saída do passo 3
         for i in range(n // (k*2**(j + 1))):
             S_1, S_2 = next(S_gen)
             upper = Us[j - 1][2*i][:k, :] @ prev_Ms[2*i] @ S_1
-            lower = Us[j - 1][2*i + 1][k:, :] @ prev_Ms[2*i + 1] @ S_2
+            lower = Us[j - 1][2*i + 1][:k, :] @ prev_Ms[2*i + 1] @ S_2
             M = np.concat((upper, lower), axis=0)
             curr_Ms.append(M)
             Us[-1].append(step_2.orthonormalize(M))
