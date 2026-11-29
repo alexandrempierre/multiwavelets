@@ -31,7 +31,7 @@ matrizes de momentos indexadas por j > 1 (no texto)
 '''
     l = int(np.log2(n // k))
     for j in range(1, l):
-        for i in range(n // (k * 2**j)):
+        for i in range(n // (k * 2**(j + 1))):
             S_1 = step_1.shift_scale_matrix(
                 k,
                 (mus[j][i] - mus[j - 1][2*i]) / sigmas[j - 1][2*i],
@@ -56,14 +56,14 @@ def orthonormalized_shifted_scaled_moments_matrices(
     '''produz as matrizes de momentos ortogonalizadas, o que efetivamente é a
 saída do passo 3
 '''
-    l = np.log2(n // k)
+    l = int(np.log2(n // k))
     Us = [[step_2.orthonormalize(M) for M in M1s]]
     S_gen = shift_scale_matrices(n, k, mus, sigmas)
     prev_Ms = M1s[:]
     for j in range(1, l):
         Us.append([])
         curr_Ms = []
-        for i in range(n / (k*2**(j + 1))):
+        for i in range(n // (k*2**(j + 1))):
             S_1, S_2 = next(S_gen)
             upper = Us[j - 1][2*i][:k, :] @ prev_Ms[2*i] @ S_1
             lower = Us[j - 1][2*i + 1][k:, :] @ prev_Ms[2*i + 1] @ S_2
