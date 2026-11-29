@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 matplotlib.use('Agg')
 from matplotlib import pyplot as plt  # pylint: disable=wrong-import-position
 import numpy as np  # pylint: disable=wrong-import-position
@@ -127,9 +128,18 @@ def _style(ax, title, ylabel):
         spine.set_color(GRID)
 
 
+SIZES = {'D': 8, 'v': 8}
+ZORDER = {'trapezio': 4}
+
+
 def _plot(ax, xs, ys, key, label):
-    ax.plot(xs, ys, color=COLORS[key], marker=MARKERS[key], markersize=6,
-            linewidth=1.5, label=label)
+    '''séries que coincidem (ex.: trapézio e multiwavelet com ε pequeno) ficam
+visíveis: trapézio por cima, com anel branco, e marcadores maiores por baixo
+'''
+    ax.plot(xs, ys, color=COLORS[key], marker=MARKERS[key],
+            markersize=SIZES.get(MARKERS[key], 6), markeredgecolor='white',
+            markeredgewidth=1, linewidth=1.5, label=label,
+            zorder=ZORDER.get(key, 3))
 
 
 def _panels(rows, k_plot, epss, metric, ylabel, filename, out_dir):
@@ -147,6 +157,20 @@ def _panels(rows, k_plot, epss, metric, ylabel, filename, out_dir):
                 _plot(ax, ns, [r[metric] for r in sel], eps,
                       f'multiwavelet k={k_plot}, ε={eps:.0e}')
         _style(ax, p.description, ylabel)
+        if metric == 'cond':
+            # κ >= 1: o eixo começa no mínimo possível, sem ampliar
+            # diferenças pequenas
+            ax.set_ylim(bottom=1, top=max(r['cond'] for r in rows
+                                          if r['problema'] == name) * 2)
+            ax.yaxis.set_major_locator(
+                matplotlib.ticker.LogLocator(base=10, subs=(1, 2, 5)))
+            ax.yaxis.set_major_formatter(
+                matplotlib.ticker.FormatStrFormatter('%g'))
+            ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    if metric == 'cond':
+        fig.suptitle('trapézio uniforme e multiwavelet (qualquer ε) coincidem: '
+                     'W é ortogonal, então κ₂(W A Wᵀ) = κ₂(A)',
+                     color=INK, fontsize=10)
     handles, labels = axes.flat[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc='outside lower center', ncol=3,
                frameon=False, fontsize=9, labelcolor=INK)
